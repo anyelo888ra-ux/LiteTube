@@ -1,0 +1,6 @@
+{
+  "name": "VeloTube",
+  "description": "Cliente ligero y rápido de YouTube en modo oscuro, sin API keys y optimizado para funcionar dentro de iframes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
