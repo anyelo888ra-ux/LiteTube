@@ -278,6 +278,31 @@
         background-color: var(--bg-surface-hover);
       }
 
+      .conn-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 40px;
+        padding: 0 10px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .conn-status.proxy {
+        color: #86efac;
+      }
+
+      .conn-status.direct {
+        color: #93c5fd;
+      }
+
+      .conn-status.local {
+        color: #fcd34d;
+      }
+
       /* Main Layout */
       .page-shell {
         max-width: 1440px;
@@ -841,6 +866,10 @@
           max-width: 78px;
         }
 
+        .conn-status {
+          display: none;
+        }
+
         .page-shell {
           padding: calc(var(--header-height) + 16px) 14px 40px;
         }
@@ -896,6 +925,9 @@
         </form>
 
         <div class="topbar-actions">
+          <span id="connectionStatus" class="conn-status" title="Origen actual de datos">
+            Conectando...
+          </span>
           <select id="regionSelect" class="region-select" aria-label="Región de tendencias">
             <option value="ES">España</option>
             <option value="MX">México</option>
@@ -1213,6 +1245,7 @@
         const customInstanceFeedback = document.getElementById('customInstanceFeedback');
         const testInstancesBtn = document.getElementById('testInstancesBtn');
         const instanceList = document.getElementById('instanceList');
+        const connectionStatus = document.getElementById('connectionStatus');
 
         let currentRegion = localStorage.getItem('litetube_region') || 'ES';
         let currentCategory = 'Default';
@@ -1227,8 +1260,30 @@
           currentRegion = 'ES';
         }
 
+        function setConnectionStatus(mode, detail) {
+          connectionStatus.className = 'conn-status';
+          if (mode === 'proxy') {
+            connectionStatus.classList.add('proxy');
+            connectionStatus.textContent = 'Vercel API Proxy';
+            connectionStatus.title = detail ? `Conectado vía /api/yt (${detail})` : 'Conectado vía Vercel API Proxy';
+          } else if (mode === 'direct') {
+            connectionStatus.classList.add('direct');
+            connectionStatus.textContent = 'Modo Directo';
+            connectionStatus.title = detail ? `Conectado directamente (${detail})` : 'Conectado en Modo Directo';
+          } else if (mode === 'local') {
+            connectionStatus.classList.add('local');
+            connectionStatus.textContent = 'Catálogo Local';
+            connectionStatus.title = 'Mostrando catálogo de respaldo local';
+          } else {
+            connectionStatus.textContent = 'Conectando...';
+            connectionStatus.title = 'Obteniendo catálogo';
+          }
+        }
+
         function watchHref(videoId) {
-          return `/video?v=${encodeURIComponent(videoId)}`;
+          return window.location.protocol === 'file:'
+            ? `video.html?v=${encodeURIComponent(videoId)}`
+            : `/video?v=${encodeURIComponent(videoId)}`;
         }
 
         function extractVideoId(input) {
@@ -1802,6 +1857,76 @@
           clearHistoryBtn.classList.toggle('hidden', !showClearHistory);
         }
 
+        async function fetchViaServerProxy(mode, params) {
+          if (window.location.protocol === 'file:') {
+            throw new Error('Local file mode');
+          }
+          const qs = new URLSearchParams();
+          qs.set('action', mode === 'search' ? 'search' : 'trending');
+          if (mode === 'search') {
+            qs.set('q', params.query);
+          } else {
+            qs.set('region', params.region);
+            qs.set('category', params.category || 'Default');
+          }
+          const preferred = getStoredInstance(CUSTOM_INSTANCE_KEY) || getStoredInstance(PREFERRED_INSTANCE_KEY);
+          if (preferred && preferred.url) {
+            qs.set('instance', preferred.url);
+            qs.set('instanceType', preferred.type);
+          }
+
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          try {
+            const res = await fetch(`/api/yt?${qs.toString()}`, {
+              signal: controller.signal,
+              headers: { Accept: 'application/json' }
+            });
+            if (!res.ok) throw new Error(`Proxy HTTP ${res.status}`);
+            const data = await res.json();
+            if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+              throw new Error('Empty proxy items');
+            }
+            return {
+              source: data.source || 'proxy',
+              provider: data.provider || 'api/yt',
+              items: data.items.map((item) => ({
+                ...item,
+                dateText: formatRelativeDate(item.publishedMs || 0, item.dateText || '')
+              }))
+            };
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
+        async function fetchDirectOEmbed(videoId) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 3000);
+          try {
+            const url = `https://www.youtube.com/oembed?url=${encodeURIComponent(
+              `https://www.youtube.com/watch?v=${videoId}`
+            )}&format=json`;
+            const res = await fetch(url, { signal: controller.signal });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (!data || !data.title) throw new Error('Invalid oEmbed');
+            return [
+              {
+                id: videoId,
+                title: data.title,
+                channel: data.author_name || 'YouTube',
+                thumbnail: data.thumbnail_url || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+                duration: 0,
+                views: -1,
+                dateText: 'Modo Directo'
+              }
+            ];
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
         async function loadFeed() {
           const token = ++activeLoadToken;
           updateHeading();
@@ -1810,6 +1935,7 @@
 
           if (!currentQuery && currentCategory === 'History') {
             const history = getWatchHistory();
+            setConnectionStatus('local', 'Historial del navegador');
             setSubtitle('Guardado localmente en este navegador');
             renderVideos(history, {
               title: 'Tu historial está vacío',
@@ -1819,6 +1945,7 @@
           }
 
           feedCount.textContent = 'Cargando...';
+          setConnectionStatus('loading', '');
           renderSkeletons(12);
 
           const mode = currentQuery ? 'search' : 'trending';
@@ -1828,20 +1955,51 @@
             category: currentCategory
           };
 
+          // 1. Intentar primero mediante el proxy Serverless /api/yt
+          try {
+            const proxyRes = await fetchViaServerProxy(mode, params);
+            if (token !== activeLoadToken) return;
+            setConnectionStatus('proxy', proxyRes.provider);
+            if (proxyRes.source === 'rss') {
+              setSubtitle('Cargado vía Vercel API Proxy (feeds RSS oficiales de YouTube)');
+            }
+            renderVideos(proxyRes.items);
+            return;
+          } catch {
+            // Continuar a Modo Directo si /api/yt no está disponible (ej. file:// o GitHub Pages)
+          }
+
+          // 2. Modo Directo: oEmbed CORS de YouTube si se pegó enlace/ID, o instancias directas
+          if (mode === 'search') {
+            const directId = extractVideoId(currentQuery);
+            if (directId) {
+              try {
+                const oembedItems = await fetchDirectOEmbed(directId);
+                if (token !== activeLoadToken) return;
+                setConnectionStatus('direct', 'youtube.com/oembed');
+                renderVideos(oembedItems);
+                return;
+              } catch {
+                // ignore
+              }
+            }
+          }
+
           try {
             const items = await fetchLiveVideos(mode, params);
             if (token !== activeLoadToken) return;
+            setConnectionStatus('direct', 'Instancia pública CORS');
             renderVideos(items);
+            return;
           } catch {
             if (token !== activeLoadToken) return;
-            const fb = getFallbackItems(mode, params);
-            setSubtitle(
-              mode === 'search' && !fb.filtered
-                ? 'Catálogo destacado · Pega cualquier URL o ID de YouTube arriba para reproducirlo directamente'
-                : 'Catálogo destacado · Pega cualquier URL o ID de YouTube en la barra superior'
-            );
-            renderVideos(fb.items);
           }
+
+          // 3. Catálogo Local de respaldo garantizado
+          const fb = getFallbackItems(mode, params);
+          setConnectionStatus('local', '');
+          setSubtitle('Catálogo Local · Pega cualquier URL o ID de YouTube arriba para reproducirlo directamente');
+          renderVideos(fb.items);
         }
 
         function resetToTrending() {

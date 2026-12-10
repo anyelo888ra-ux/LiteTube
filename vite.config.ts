@@ -28,11 +28,22 @@ export default defineConfig(() => {
         },
       },
       {
-        name: 'clean-urls-dev-rewrite',
+        name: 'clean-urls-and-api-dev-middleware',
         configureServer(server) {
-          server.middlewares.use((req, _res, next) => {
+          server.middlewares.use(async (req, res, next) => {
             if (req.url) {
               const [pathname, search] = req.url.split('?');
+              if (pathname === '/api/yt') {
+                try {
+                  const mod = await import('./api/yt.js');
+                  await mod.default(req, res);
+                } catch {
+                  res.statusCode = 500;
+                  res.setHeader('Content-Type', 'application/json');
+                  res.end(JSON.stringify({error: 'Proxy dev error'}));
+                }
+                return;
+              }
               if (pathname === '/video' || pathname === '/video/') {
                 req.url = search ? `/video.html?${search}` : '/video.html';
               }
@@ -41,9 +52,20 @@ export default defineConfig(() => {
           });
         },
         configurePreviewServer(server) {
-          server.middlewares.use((req, _res, next) => {
+          server.middlewares.use(async (req, res, next) => {
             if (req.url) {
               const [pathname, search] = req.url.split('?');
+              if (pathname === '/api/yt') {
+                try {
+                  const mod = await import('./api/yt.js');
+                  await mod.default(req, res);
+                } catch {
+                  res.statusCode = 500;
+                  res.setHeader('Content-Type', 'application/json');
+                  res.end(JSON.stringify({error: 'Proxy preview error'}));
+                }
+                return;
+              }
               if (pathname === '/video' || pathname === '/video/') {
                 req.url = search ? `/video.html?${search}` : '/video.html';
               }
