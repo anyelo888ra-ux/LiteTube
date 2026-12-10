@@ -257,6 +257,27 @@
         background-color: var(--bg-surface-hover);
       }
 
+      .icon-btn {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-hairline);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+      }
+
+      .icon-btn:hover {
+        border-color: var(--border-strong);
+        background-color: var(--bg-surface-hover);
+      }
+
       /* Main Layout */
       .page-shell {
         max-width: 1440px;
@@ -594,6 +615,198 @@
         background-color: var(--accent-hover);
       }
 
+      /* Instance Manager Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background-color: rgba(5, 6, 8, 0.78);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 540px;
+        max-height: 86vh;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .modal-title {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .modal-close {
+        width: 36px;
+        height: 36px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: color 150ms ease, background-color 150ms ease;
+      }
+
+      .modal-close:hover {
+        color: var(--text-primary);
+        background-color: var(--bg-surface-hover);
+      }
+
+      .modal-body {
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .modal-section {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .modal-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .modal-section-title {
+        margin: 0;
+        font-size: 0.90625rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .modal-help {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .custom-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .custom-input {
+        flex: 1 1 220px;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        background-color: var(--bg-input);
+        color: var(--text-primary);
+        font-size: 0.875rem;
+      }
+
+      .custom-input:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      .custom-type {
+        height: 40px;
+        padding: 0 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        background-color: var(--bg-input);
+        color: var(--text-primary);
+        font-size: 0.8125rem;
+      }
+
+      .form-feedback {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .form-feedback.error {
+        color: #f87171;
+      }
+
+      .instance-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .instance-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-input);
+        border: 1px solid var(--border-hairline);
+      }
+
+      .instance-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .instance-host {
+        font-size: 0.84375rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .instance-meta {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-family: 'JetBrains Mono', monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .instance-meta.ok {
+        color: #4ade80;
+      }
+
+      .instance-meta.fail {
+        color: #f87171;
+      }
+
+      .instance-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
       .hidden {
         display: none !important;
       }
@@ -692,6 +905,18 @@
             <option value="CL">Chile</option>
             <option value="PE">Perú</option>
           </select>
+          <button
+            id="instanceSettingsBtn"
+            class="icon-btn"
+            type="button"
+            title="Configurar instancias"
+            aria-label="Configurar instancias"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
         </div>
       </div>
     </header>
@@ -742,6 +967,50 @@
         <button id="stateActionBtn" class="primary-btn" type="button">Explorar tendencias</button>
       </section>
     </main>
+
+    <div id="instanceModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="instanceModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="instanceModalTitle" class="modal-title">Gestión de instancias</h2>
+          <button id="closeInstanceModalBtn" class="modal-close" type="button" aria-label="Cerrar configuración">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <section class="modal-section">
+            <h3 class="modal-section-title">Instancia personalizada</h3>
+            <p class="modal-help">Guarda una instancia propia de Piped o Invidious en este navegador para darle prioridad.</p>
+            <form id="customInstanceForm" class="custom-form">
+              <input
+                id="customInstanceUrl"
+                class="custom-input"
+                type="url"
+                placeholder="https://pipedapi.kavin.rocks"
+                aria-label="URL de instancia personalizada"
+              />
+              <select id="customInstanceType" class="custom-type" aria-label="Tipo de API">
+                <option value="piped">Piped</option>
+                <option value="invidious">Invidious</option>
+              </select>
+              <button class="primary-btn" type="submit">Guardar</button>
+              <button id="removeCustomInstanceBtn" class="ghost-btn hidden" type="button">Quitar</button>
+            </form>
+            <p id="customInstanceFeedback" class="form-feedback hidden"></p>
+          </section>
+
+          <section class="modal-section">
+            <div class="modal-section-head">
+              <h3 class="modal-section-title">Servidores públicos</h3>
+              <button id="testInstancesBtn" class="ghost-btn" type="button">Probar velocidad</button>
+            </div>
+            <div id="instanceList" class="instance-list"></div>
+          </section>
+        </div>
+      </div>
+    </div>
 
     <script>
       (() => {
@@ -916,6 +1185,8 @@
         const VIDEO_ID_REGEX = /^[a-zA-Z0-9_-]{11}$/;
         const GLOBAL_TIMEOUT_MS = 4000;
         const CACHE_INSTANCE_KEY = 'litetube_working_instance';
+        const CUSTOM_INSTANCE_KEY = 'litetube_custom_instance';
+        const PREFERRED_INSTANCE_KEY = 'litetube_preferred_instance';
         const HISTORY_KEY = 'litetube_history';
 
         const searchForm = document.getElementById('searchForm');
@@ -932,12 +1203,23 @@
         const stateTitle = document.getElementById('stateTitle');
         const stateDesc = document.getElementById('stateDesc');
         const stateActionBtn = document.getElementById('stateActionBtn');
+        const instanceSettingsBtn = document.getElementById('instanceSettingsBtn');
+        const instanceModal = document.getElementById('instanceModal');
+        const closeInstanceModalBtn = document.getElementById('closeInstanceModalBtn');
+        const customInstanceForm = document.getElementById('customInstanceForm');
+        const customInstanceUrl = document.getElementById('customInstanceUrl');
+        const customInstanceType = document.getElementById('customInstanceType');
+        const removeCustomInstanceBtn = document.getElementById('removeCustomInstanceBtn');
+        const customInstanceFeedback = document.getElementById('customInstanceFeedback');
+        const testInstancesBtn = document.getElementById('testInstancesBtn');
+        const instanceList = document.getElementById('instanceList');
 
         let currentRegion = localStorage.getItem('litetube_region') || 'ES';
         let currentCategory = 'Default';
         let currentQuery = '';
         let activeLoadToken = 0;
         let searchDebounceTimer = null;
+        let benchmarkResults = new Map();
 
         if (REGION_NAMES[currentRegion]) {
           regionSelect.value = currentRegion;
@@ -1196,18 +1478,57 @@
           });
         }
 
-        function buildOrderedPool(mode, params) {
-          const pool = [...INSTANCES];
-          if (mode === 'trending' && params.category && params.category !== 'Default') {
-            pool.sort((a, b) => (a.type === 'invidious' ? -1 : 1) - (b.type === 'invidious' ? -1 : 1));
+        function getStoredInstance(key) {
+          try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.url && (parsed.type === 'piped' || parsed.type === 'invidious')) {
+              return parsed;
+            }
+          } catch {
+            // ignore
           }
+          return null;
+        }
+
+        function getCombinedInstances() {
+          const list = [...INSTANCES];
+          const custom = getStoredInstance(CUSTOM_INSTANCE_KEY);
+          if (custom) {
+            const existingIdx = list.findIndex((i) => i.url === custom.url);
+            if (existingIdx >= 0) list.splice(existingIdx, 1);
+            list.unshift({ ...custom, isCustom: true });
+          }
+          return list;
+        }
+
+        function buildOrderedPool(mode, params) {
+          const pool = getCombinedInstances();
+          if (mode === 'trending' && params.category && params.category !== 'Default') {
+            pool.sort((a, b) => {
+              if (a.isCustom && !b.isCustom) return -1;
+              if (!a.isCustom && b.isCustom) return 1;
+              return (a.type === 'invidious' ? -1 : 1) - (b.type === 'invidious' ? -1 : 1);
+            });
+          }
+
+          const preferred = getStoredInstance(PREFERRED_INSTANCE_KEY);
+          if (preferred) {
+            const pIdx = pool.findIndex((i) => i.url === preferred.url);
+            if (pIdx > 0 && !pool[0].isCustom) {
+              const [found] = pool.splice(pIdx, 1);
+              pool.unshift(found);
+            }
+          }
+
           try {
             const cachedRaw = sessionStorage.getItem(CACHE_INSTANCE_KEY);
             if (cachedRaw) {
               const cached = JSON.parse(cachedRaw);
               if (cached && cached.url) {
                 const idx = pool.findIndex((i) => i.url === cached.url);
-                if (idx > 0) {
+                if (idx > 0 && !pool[0].isCustom && !(preferred && pool[0].url === preferred.url)) {
                   const [found] = pool.splice(idx, 1);
                   pool.unshift(found);
                 }
@@ -1618,16 +1939,216 @@
           loadFeed();
         });
 
+        function renderInstanceManager() {
+          const custom = getStoredInstance(CUSTOM_INSTANCE_KEY);
+          const preferred = getStoredInstance(PREFERRED_INSTANCE_KEY);
+          let activeCached = null;
+          try {
+            const raw = sessionStorage.getItem(CACHE_INSTANCE_KEY);
+            activeCached = raw ? JSON.parse(raw) : null;
+          } catch {
+            activeCached = null;
+          }
+
+          if (custom) {
+            customInstanceUrl.value = custom.url;
+            customInstanceType.value = custom.type;
+            removeCustomInstanceBtn.classList.remove('hidden');
+          } else {
+            removeCustomInstanceBtn.classList.add('hidden');
+          }
+
+          const all = getCombinedInstances();
+          all.sort((a, b) => {
+            const ra = benchmarkResults.get(a.url);
+            const rb = benchmarkResults.get(b.url);
+            if (ra && ra.ok && (!rb || !rb.ok)) return -1;
+            if (rb && rb.ok && (!ra || !ra.ok)) return 1;
+            if (ra && ra.ok && rb && rb.ok) return ra.ms - rb.ms;
+            return 0;
+          });
+
+          instanceList.innerHTML = '';
+          const frag = document.createDocumentFragment();
+
+          for (const inst of all) {
+            const row = document.createElement('div');
+            row.className = 'instance-row';
+
+            const info = document.createElement('div');
+            info.className = 'instance-info';
+
+            const host = document.createElement('span');
+            host.className = 'instance-host';
+            const labelHost = inst.url.replace(/^https?:\/\//, '');
+            host.textContent = inst.isCustom ? `${labelHost} (Personalizada)` : labelHost;
+
+            const meta = document.createElement('span');
+            meta.className = 'instance-meta';
+            const bench = benchmarkResults.get(inst.url);
+            const typeLabel = inst.type === 'piped' ? 'Piped' : 'Invidious';
+
+            if (bench) {
+              if (bench.testing) {
+                meta.textContent = `${typeLabel} · Probando...`;
+              } else if (bench.ok) {
+                meta.classList.add('ok');
+                meta.textContent = `${typeLabel} · ${bench.ms} ms`;
+              } else {
+                meta.classList.add('fail');
+                meta.textContent = `${typeLabel} · Sin respuesta`;
+              }
+            } else {
+              meta.textContent = `${typeLabel} · Sin probar`;
+            }
+
+            info.append(host, meta);
+
+            const actions = document.createElement('div');
+            actions.className = 'instance-actions';
+
+            const isPreferred =
+              (preferred && preferred.url === inst.url) ||
+              (!preferred && activeCached && activeCached.url === inst.url);
+
+            const useBtn = document.createElement('button');
+            useBtn.type = 'button';
+            useBtn.className = 'ghost-btn';
+            useBtn.textContent = isPreferred ? 'Activa' : 'Usar';
+            useBtn.addEventListener('click', () => {
+              try {
+                localStorage.setItem(PREFERRED_INSTANCE_KEY, JSON.stringify({ type: inst.type, url: inst.url }));
+                sessionStorage.setItem(CACHE_INSTANCE_KEY, JSON.stringify({ type: inst.type, url: inst.url }));
+              } catch {
+                // ignore
+              }
+              closeInstanceModal();
+              loadFeed();
+            });
+
+            actions.appendChild(useBtn);
+            row.append(info, actions);
+            frag.appendChild(row);
+          }
+
+          instanceList.appendChild(frag);
+        }
+
+        async function runInstancesBenchmark() {
+          const all = getCombinedInstances();
+          testInstancesBtn.disabled = true;
+          testInstancesBtn.textContent = 'Probando...';
+          all.forEach((inst) => benchmarkResults.set(inst.url, { testing: true }));
+          renderInstanceManager();
+
+          await Promise.all(
+            all.map(async (inst) => {
+              const controller = new AbortController();
+              const timer = setTimeout(() => controller.abort(), 3500);
+              const start = performance.now();
+              const pingUrl =
+                inst.type === 'piped'
+                  ? `${inst.url}/trending?region=US`
+                  : `${inst.url}/api/v1/stats`;
+              try {
+                const res = await fetch(pingUrl, {
+                  signal: controller.signal,
+                  headers: { Accept: 'application/json' }
+                });
+                clearTimeout(timer);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                await res.json();
+                benchmarkResults.set(inst.url, {
+                  ok: true,
+                  ms: Math.max(1, Math.round(performance.now() - start))
+                });
+              } catch {
+                clearTimeout(timer);
+                benchmarkResults.set(inst.url, { ok: false, ms: 9999 });
+              }
+              renderInstanceManager();
+            })
+          );
+
+          testInstancesBtn.disabled = false;
+          testInstancesBtn.textContent = 'Probar velocidad';
+        }
+
+        function openInstanceModal() {
+          customInstanceFeedback.classList.add('hidden');
+          renderInstanceManager();
+          instanceModal.classList.remove('hidden');
+          closeInstanceModalBtn.focus();
+        }
+
+        function closeInstanceModal() {
+          instanceModal.classList.add('hidden');
+        }
+
+        instanceSettingsBtn.addEventListener('click', openInstanceModal);
+        closeInstanceModalBtn.addEventListener('click', closeInstanceModal);
+        instanceModal.addEventListener('click', (e) => {
+          if (e.target === instanceModal) closeInstanceModal();
+        });
+
+        testInstancesBtn.addEventListener('click', runInstancesBenchmark);
+
+        customInstanceForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const rawUrl = customInstanceUrl.value.trim().replace(/\/+$/, '');
+          try {
+            const parsed = new URL(rawUrl);
+            if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+              throw new Error('Protocolo inválido');
+            }
+            const cleanUrl = parsed.origin;
+            const entry = { type: customInstanceType.value, url: cleanUrl };
+            localStorage.setItem(CUSTOM_INSTANCE_KEY, JSON.stringify(entry));
+            localStorage.setItem(PREFERRED_INSTANCE_KEY, JSON.stringify(entry));
+            sessionStorage.setItem(CACHE_INSTANCE_KEY, JSON.stringify(entry));
+            customInstanceFeedback.textContent = 'Instancia personalizada guardada y priorizada.';
+            customInstanceFeedback.classList.remove('hidden', 'error');
+            renderInstanceManager();
+            loadFeed();
+          } catch {
+            customInstanceFeedback.textContent = 'Introduce una URL válida (por ejemplo, https://pipedapi.kavin.rocks).';
+            customInstanceFeedback.classList.remove('hidden');
+            customInstanceFeedback.classList.add('error');
+          }
+        });
+
+        removeCustomInstanceBtn.addEventListener('click', () => {
+          try {
+            localStorage.removeItem(CUSTOM_INSTANCE_KEY);
+          } catch {
+            // ignore
+          }
+          customInstanceUrl.value = '';
+          customInstanceFeedback.textContent = 'Instancia personalizada eliminada.';
+          customInstanceFeedback.classList.remove('hidden', 'error');
+          renderInstanceManager();
+          loadFeed();
+        });
+
         document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !instanceModal.classList.contains('hidden')) {
+            closeInstanceModal();
+            return;
+          }
+          const tag = document.activeElement ? document.activeElement.tagName : '';
           if (
-            e.key === '/' &&
+            (e.key === '/' || e.key === 's' || e.key === 'S') &&
+            !e.ctrlKey &&
+            !e.metaKey &&
+            !e.altKey &&
             document.activeElement !== searchInput &&
-            document.activeElement.tagName !== 'INPUT' &&
-            document.activeElement.tagName !== 'TEXTAREA' &&
-            document.activeElement.tagName !== 'SELECT'
+            tag !== 'INPUT' &&
+            tag !== 'TEXTAREA' &&
+            tag !== 'SELECT'
           ) {
             e.preventDefault();
             searchInput.focus();
+            searchInput.select();
           }
         });
 
